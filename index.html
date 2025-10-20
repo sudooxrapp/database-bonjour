@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Database Login</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100%; /* Pastikan html dan body setinggi layar */
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Poppins', sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: white; /* Latar belakang putih */
+            color: #333;
+            line-height: 1.6;
+            display: flex; /* Gunakan flexbox untuk centering */
+            justify-content: center; /* Tengah horizontal */
+            align-items: center; /* Tengah vertikal */
+            padding: 20px; /* Padding agar konten tidak menempel tepi */
+            box-sizing: border-box;
+        }
+
+        /* --- Kontainer Utama Admin --- */
+        .container {
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 25px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* --- Input & Tombol Umum --- */
+        input[type="text"],
+        input[type="password"],
+        input[type="email"] {
+            display: block;
+            width: 100%;
+            padding: 12px 15px 12px 40px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            position: relative;
+        }
+         input[type="text"]:focus,
+         input[type="password"]:focus,
+         input[type="email"]:focus {
+             border-color: #007bff;
+             outline: none;
+             box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+         }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 0.9em;
+        }
+         .input-wrapper .password-toggle-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            cursor: pointer;
+         }
+
+        button {
+            padding: 12px 15px;
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+            margin-right: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        button:hover {
+            background-color: #4338ca;
+        }
+        button.delete {
+            background-color: #dc3545;
+            padding: 6px 10px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+        button.delete:hover {
+            background-color: #c82333;
+        }
+        button.logout {
+             background-color: #6c757d;
+             margin-top: 20px;
+             width: 100%;
+             justify-content: center;
+        }
+        button.logout:hover {
+             background-color: #5a6268;
+        }
+
+        /* --- Gaya Tampilan Login --- */
+        #login-view {
+             width: 100%; /* Ambil lebar penuh container flex */
+             display: flex; /* Gunakan flex lagi di dalam untuk menengahkan card */
+             justify-content: center;
+        }
+        #login-view .login-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 0.5s ease-out;
+            border: 1px solid #e5e7eb;
+        }
+         #login-view .db-icon {
+             font-size: 2.5rem; color: #4f46e5; margin-bottom: 1rem;
+         }
+        #login-view h2 {
+            font-size: 1.4rem; font-weight: 700; margin-top: 0; margin-bottom: 10px; color: #111827;
+        }
+         #login-view .sub-title {
+             font-size: 0.9rem; color: #6b7280; margin-bottom: 1.5rem;
+         }
+         #login-view .access-badge {
+             display: inline-block; background-color: #fee2e2; color: #ef4444; padding: 4px 12px;
+             border-radius: 12px; font-size: 0.8rem; font-weight: 600; margin-bottom: 2rem;
+         }
+         #login-view label {
+             display: block; text-align: left; font-size: 0.9rem; font-weight: 600;
+             color: #374151; margin-bottom: 5px;
+         }
+         #login-view .contact-link {
+             display: block; margin-top: 1.5rem; font-size: 0.9rem; color: #4f46e5;
+             text-decoration: none; font-weight: 500;
+         }
+         #login-view .contact-link:hover { text-decoration: underline; }
+
+        /* --- Gaya Tampilan Admin --- */
+        #admin-view {
+            display: none; /* Sembunyikan default */
+            width: 100%; /* Pastikan admin view mengambil lebar saat aktif */
+        }
+        #admin-view .container { /* Pindahkan style card admin ke sini */
+             max-width: 700px; margin: 0 auto; padding: 25px; background-color: white;
+             border: 1px solid #e0e0e0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        #admin-view h2 {
+            margin-top: 0; color: #007bff; border-bottom: 2px solid #007bff;
+            padding-bottom: 10px; margin-bottom: 15px;
+        }
+        #admin-view .creator {
+            text-align: right; font-size: 0.9em; color: #888; margin-bottom: 25px;
+        }
+        .input-group {
+            display: flex; margin-bottom: 20px; gap: 10px;
+        }
+        .input-group input {
+            flex-grow: 1; margin-bottom: 0; padding: 10px;
+        }
+         .input-group input::placeholder { color: #aaa; }
+         .input-group button { width: auto; padding: 10px 15px; }
+
+        /* --- List Styling (Admin) --- */
+        #nomor-list, #token-list {
+            list-style: none; padding: 0; margin-top: 15px; border-top: 1px solid #eee;
+        }
+        #nomor-list li, #token-list li {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 5px; border-bottom: 1px solid #eee;
+        }
+        #nomor-list li span, #token-list li span {
+            word-break: break-all; margin-right: 10px; flex-grow: 1;
+        }
+        #token-list li span { font-size: 0.9em; }
+
+        hr { border: none; border-top: 1px dashed #ccc; margin: 30px 0; }
+
+        /* --- Responsive Simple --- */
+        @media (max-width: 600px) {
+            body { padding: 10px; align-items: flex-start; /* Jangan tengahkan vertikal admin di mobile */}
+            #login-view .login-card { padding: 1.5rem; margin-top: 20px;}
+            .container { padding: 15px; margin: 10px auto; }
+            .input-group { flex-direction: column; }
+            .input-group button { width: 100%; }
+             #nomor-list li, #token-list li { flex-direction: column; align-items: flex-start; gap: 8px;}
+             #nomor-list li span, #token-list li span { margin-right: 0; margin-bottom: 5px;}
+             #nomor-list li button.delete, #token-list li button.delete { align-self: flex-end;}
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-view">
+         <div class="login-card">
+             <div class="db-icon"><i class="fas fa-database"></i></div>
+             <h2>Database Bonjour</h2>
+             <p class="sub-title">#ravvmods</p>
+             <div class="access-badge">Admin Access</div>
+
+             <label for="user">User Email</label>
+             <div class="input-wrapper">
+                 <i class="fas fa-envelope input-icon"></i>
+                 <input type="email" id="user" placeholder="Enter User Email">
+             </div>
+
+             <label for="password">Admin Password</label>
+             <div class="input-wrapper">
+                 <i class="fas fa-lock input-icon"></i>
+                 <input type="password" id="password" placeholder="Enter admin password">
+             </div>
+
+             <button onclick="handleLogin()"><i class="fas fa-arrow-right"></i> Login</button>
+
+             <a href="https://t.me/ravvmods" target="_blank" rel="noopener noreferrer" class="contact-link">
+                 <i class="fab fa-telegram-plane"></i> Contact Developer </a>
+         </div>
+    </div>
+
+    <div id="admin-view">
+        <div class="container">
+            <h2><i class="fas fa-database"></i> Panel Admin Database</h2>
+            <p class="creator">Dibuat oleh Ravvmods</p>
+
+            <h3><i class="fas fa-mobile-alt"></i> Kelola Nomor Terdaftar</h3>
+            <div class="input-group">
+                <input type="text" id="phone-number" placeholder="Masukkan Nomor WA/Tele">
+                <button onclick="addNumber()"><i class="fas fa-plus"></i> Tambah Nomor</button>
+            </div>
+            <ul id="nomor-list">
+                <li>Memuat nomor...</li>
+            </ul>
+
+            <hr>
+
+            <h3><i class="fas fa-key"></i> Kelola Token Bot Aktif</h3>
+            <div class="input-group">
+                <input type="text" id="bot-token" placeholder="Masukkan Token Bot">
+                <button onclick="addToken()"><i class="fas fa-plus"></i> Tambah Token</button>
+            </div>
+            <ul id="token-list">
+                <li>Memuat token...</li>
+            </ul>
+
+            <button class="logout" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc, query, orderBy, setDoc } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js";
+
+        // Konfigurasi Firebase Anda
+        const firebaseConfig = {
+          apiKey: "AIzaSyCF3G6RebrGiEILMQJjXoYtutLbdL8ZT1I",
+          authDomain: "database-xolvesta.firebaseapp.com",
+          projectId: "database-xolvesta",
+          storageBucket: "database-xolvesta.firebasestorage.app",
+          messagingSenderId: "496281352173",
+          appId: "1:496281352173:web:7bccda940dc1b90fbb99e4",
+          measurementId: "G-J625ZD50NE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const koleksiNomor = collection(db, 'nomor_terdaftar');
+        const koleksiToken = collection(db, 'allowed_tokens');
+
+        const loginView = document.getElementById('login-view');
+        const adminView = document.getElementById('admin-view');
+
+        // Logika Pengatur Tampilan
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                loginView.style.display = 'none';
+                adminView.style.display = 'block';
+                document.body.style.alignItems = 'flex-start'; // Hentikan centering saat admin aktif
+                loadNumbers();
+                loadTokens();
+            } else {
+                 loginView.style.display = 'block';
+                 adminView.style.display = 'none';
+                 document.body.style.alignItems = 'center'; // Tengahkan lagi saat logout
+            }
+        });
+
+        // Fungsi Login (Redirect ke YouTube jika Gagal)
+        window.handleLogin = function() {
+            const email = document.getElementById('user').value;
+            const password = document.getElementById('password').value;
+            signInWithEmailAndPassword(auth, email, password)
+                .catch(error => { window.location.href = 'https://youtu.be/hiRacdl02w4?si=AfdKfnMu6Ac2CkGp'; });
+        }
+
+        // Fungsi Logout
+        window.handleLogout = function() {
+            if (confirm('Anda yakin ingin logout?')) { signOut(auth); }
+        }
+
+        // --- Fungsi CRUD Nomor ---
+        function loadNumbers() { /* ... kode sama seperti sebelumnya ... */
+            const listElement = document.getElementById('nomor-list');
+            const q = query(koleksiNomor, orderBy("nomor"));
+            onSnapshot(q, (snapshot) => {
+                listElement.innerHTML = '';
+                if (snapshot.empty) { listElement.innerHTML = '<li>Belum ada nomor terdaftar.</li>'; return; }
+                snapshot.forEach(doc => {
+                    const data = doc.data(); const id = doc.id; const li = document.createElement('li');
+                    li.innerHTML = `<span>${data.nomor}</span><button class="delete" onclick="deleteNumber('${id}')"><i class="fas fa-trash"></i> Hapus</button>`;
+                    listElement.appendChild(li);
+                });
+            }, error => { listElement.innerHTML = '<li>Gagal memuat nomor.</li>'; });
+        }
+        window.addNumber = function() { /* ... kode sama seperti sebelumnya ... */
+            const nomorInput = document.getElementById('phone-number'); const nomorBaru = nomorInput.value.trim();
+            if (nomorBaru === '') { alert('Nomor tidak boleh kosong!'); return; }
+            addDoc(koleksiNomor, { nomor: nomorBaru, status: "active" })
+                .then(() => { nomorInput.value = ''; })
+                .catch(error => { alert('Error menambah nomor: ' + error.message); });
+        }
+        window.deleteNumber = function(id) { /* ... kode sama seperti sebelumnya ... */
+            if (confirm('Yakin ingin menghapus nomor ini?')) {
+                const docRef = doc(db, 'nomor_terdaftar', id);
+                deleteDoc(docRef).catch(error => alert('Error menghapus nomor: ' + error.message));
+            }
+        }
+
+        // --- Fungsi CRUD Token ---
+        function loadTokens() { /* ... kode sama seperti sebelumnya ... */
+            const listElement = document.getElementById('token-list'); const q = query(koleksiToken);
+            onSnapshot(q, (snapshot) => {
+                listElement.innerHTML = '';
+                if (snapshot.empty) { listElement.innerHTML = '<li>Belum ada token terdaftar.</li>'; return; }
+                snapshot.forEach(doc => {
+                    const tokenId = doc.id; const li = document.createElement('li');
+                    li.innerHTML = `<span>${tokenId}</span><button class="delete" onclick="deleteToken('${tokenId}')"><i class="fas fa-trash"></i> Hapus</button>`;
+                    listElement.appendChild(li);
+                });
+            }, error => { listElement.innerHTML = '<li>Gagal memuat token.</li>'; });
+        }
+        window.addToken = async function() { /* ... kode sama seperti sebelumnya ... */
+            const tokenInput = document.getElementById('bot-token'); const tokenBaru = tokenInput.value.trim();
+            if (tokenBaru === '') { alert('Token tidak boleh kosong!'); return; }
+            if (!tokenBaru.includes(':')) { alert('Format token sepertinya salah.'); return; }
+            try {
+                const tokenDocRef = doc(db, 'allowed_tokens', tokenBaru);
+                await setDoc(tokenDocRef, { added_at: new Date() }); tokenInput.value = '';
+            } catch (error) { alert('Error menambah token: ' + error.message); }
+        }
+        window.deleteToken = function(tokenId) { /* ... kode sama seperti sebelumnya ... */
+            if (confirm('Yakin ingin menghapus token ini?')) {
+                const docRef = doc(db, 'allowed_tokens', tokenId);
+                deleteDoc(docRef).catch(error => alert('Error menghapus token: ' + error.message));
+            }
+        }
+    </script>
+</body>
+</html>
